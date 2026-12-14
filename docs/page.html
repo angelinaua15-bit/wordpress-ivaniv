@@ -1,0 +1,12 @@
+<h2>Розрахунково-графічна робота з дисципліни «Операційні системи»</h2>
+<p><strong>Тема:</strong> розгортання вебзастосунку WordPress із використанням Docker Compose.</p>
+<p><strong>Виконала:</strong> Іванів Ангеліна, студентка групи ПП-25, Національний університет «Львівська політехніка», кафедра САП.</p>
+<h3>Архітектура контейнерів</h3>
+<ul>
+<li><strong>db-ivaniv</strong> — сервер бази даних (MySQL/MariaDB), дані зберігаються в томі <em>dbdata</em>;</li>
+<li><strong>wordpress-ivaniv</strong> — WordPress з PHP-FPM (порт 9000), файли сайту в томі <em>wordpress</em>;</li>
+<li><strong>webserver-ivaniv</strong> — вебсервер Nginx (порти 80 і 443) із самопідписаним SSL-сертифікатом OpenSSL;</li>
+<li>мережа <strong>app-network</strong> (bridge) об'єднує всі три контейнери.</li>
+</ul>
+<p>Сайт працює за адресою <strong>https://anhelina-ivaniv.local</strong>. Запити по HTTP автоматично перенаправляються на HTTPS (код 301).</p>
+<p>Ця сторінка створена у WordPress, запущеному в Docker-контейнерах.</p>

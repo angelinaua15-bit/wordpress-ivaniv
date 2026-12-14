@@ -1,0 +1,60 @@
+# Variant for 32-bit (i386) Ubuntu 16.04 + docker-compose 1.8:
+# mysql:8.0 has no i386 image -> MariaDB 10.3 image built from Alpine (./db-i386)
+version: '2'
+
+services:
+  db-ivaniv:
+    build: ./db-i386
+    image: rgr-mariadb-i386
+    container_name: db-ivaniv
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - dbdata:/var/lib/mysql
+    networks:
+      - app-network
+
+  wordpress-ivaniv:
+    depends_on:
+      - db-ivaniv
+    image: wordpress:5.1.1-fpm-alpine
+    container_name: wordpress-ivaniv
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      WORDPRESS_DB_HOST: db-ivaniv:3306
+      WORDPRESS_DB_USER: ${MYSQL_USER}
+      WORDPRESS_DB_PASSWORD: ${MYSQL_PASSWORD}
+      WORDPRESS_DB_NAME: ${MYSQL_DATABASE}
+    volumes:
+      - wordpress:/var/www/html
+    networks:
+      - app-network
+
+  webserver-ivaniv:
+    depends_on:
+      - wordpress-ivaniv
+    image: nginx:1.15.12-alpine
+    container_name: webserver-ivaniv
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - wordpress:/var/www/html
+      - ./nginx-conf:/etc/nginx/conf.d
+    networks:
+      - app-network
+
+volumes:
+  wordpress:
+  dbdata:
+
+networks:
+  app-network:
+    driver: bridge
